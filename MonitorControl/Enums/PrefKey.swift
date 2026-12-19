@@ -84,6 +84,9 @@ enum PrefKey: String {
   /// Synchronize brightness from sync source displays among all other displays
   case enableBrightnessSync
 
+  /// Brightness sync keeps the ratio between source and target displays instead of adding the same delta
+  case proportionalBrightnessSync
+
   /// Sliders for multiple displays
   case multiSliders
 

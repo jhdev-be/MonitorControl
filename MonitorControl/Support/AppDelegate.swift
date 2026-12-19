@@ -263,9 +263,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if delta != 0 {
           refreshedSomething = true
           if prefs.bool(forKey: PrefKey.enableBrightnessSync.rawValue) {
+            let proportional = prefs.bool(forKey: PrefKey.proportionalBrightnessSync.rawValue)
+            let sourceNew = display.brightnessSyncSourceValue
+            let sourceOld = sourceNew - delta
             for targetDisplay in DisplayManager.shared.displays where targetDisplay != display {
-              os_log("Updating delta from display %{public}@ to display %{public}@", type: .info, String(display.identifier), String(targetDisplay.identifier))
-              let newValue = max(0, min(1, targetDisplay.getBrightness() + delta))
+              os_log("Updating %{public}@ from display %{public}@ to display %{public}@", type: .info, proportional ? "ratio" : "delta", String(display.identifier), String(targetDisplay.identifier))
+              var newValue = max(0, min(1, targetDisplay.getBrightness() + delta))
+              if proportional, let proportionalValue = targetDisplay.proportionalSyncTarget(sourceOld: sourceOld, sourceNew: sourceNew) {
+                newValue = proportionalValue
+              }
               _ = targetDisplay.setBrightness(newValue)
               if let slider = targetDisplay.sliderHandler[.brightness] {
                 slider.setValue(newValue, displayID: targetDisplay.identifier)

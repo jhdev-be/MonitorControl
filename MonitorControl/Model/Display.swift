@@ -22,6 +22,10 @@ class Display: Equatable {
 
   var sliderHandler: [Command: SliderHandler] = [:]
   var brightnessSyncSourceValue: Float = 1
+  /// Proportional sync: target brightness divided by source brightness (the value this display gets when the source is at 100%)
+  var proportionalSyncRatio: Float?
+  /// Proportional sync: last value written by the sync, to detect manual changes made in between
+  var proportionalSyncLastValue: Float?
   var isVirtual: Bool = false
   var isDummy: Bool = false
 
@@ -335,6 +339,23 @@ class Display: Equatable {
 
   func refreshBrightness() -> Float {
     0
+  }
+
+  /// Brightness for this display when proportional sync is on: source brightness multiplied by this display's ratio.
+  /// The ratio is (re)learned from the current values on first use and whenever the user changed this display by hand since the last sync.
+  func proportionalSyncTarget(sourceOld: Float, sourceNew: Float) -> Float? {
+    let current = self.getBrightness()
+    let changedByUser = self.proportionalSyncLastValue.map { abs($0 - current) > 0.005 } ?? true
+    if self.proportionalSyncRatio == nil || changedByUser, sourceOld > 0.01 {
+      self.proportionalSyncRatio = current / sourceOld
+      os_log("Proportional sync ratio for display %{public}@ set to %{public}@", type: .info, String(self.identifier), String(self.proportionalSyncRatio ?? 0))
+    }
+    guard let ratio = self.proportionalSyncRatio else {
+      return nil
+    }
+    let newValue = max(0, min(1, sourceNew * ratio))
+    self.proportionalSyncLastValue = newValue
+    return newValue
   }
 
   func isBuiltIn() -> Bool {
