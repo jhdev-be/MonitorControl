@@ -21,6 +21,10 @@ jobs:
         run: |
           APP=build/Build/Products/Release/MonitorControl.app
           test -x "$APP/Contents/MacOS/MonitorControl" || { echo "MonitorControl executable missing"; ls -R build/Build/Products/Release | head -50; exit 1; }
+          # Embedded frameworks (Sparkle) keep their vendor Team ID; re-sign the whole
+          # bundle ad hoc so dyld accepts them alongside the ad hoc signed executable.
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
           ditto -c -k --keepParent "$APP" MonitorControl.zip
           unzip -l MonitorControl.zip | grep "Contents/MacOS/"
       - uses: actions/upload-artifact@v4
