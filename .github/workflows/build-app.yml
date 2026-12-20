@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-latest
@@ -31,3 +34,25 @@ jobs:
         with:
           name: MonitorControl-app
           path: MonitorControl.zip
+      - name: Publish GitHub release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PLIST=build/Build/Products/Release/MonitorControl.app/Contents/Info.plist
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PLIST")
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; bump the version to publish a new one."
+            exit 0
+          fi
+          cp MonitorControl.zip "MonitorControl-$VERSION.zip"
+          cat > notes.md <<NOTES
+          MonitorControl $VERSION (build $BUILD), ad hoc signed fork build.
+
+          Install: unzip, drag MonitorControl.app to Applications, then run
+          \`xattr -dr com.apple.quarantine /Applications/MonitorControl.app\`
+          NOTES
+          gh release create "$TAG" "MonitorControl-$VERSION.zip" \
+            --target "$GITHUB_SHA" --title "MonitorControl $VERSION" --notes-file notes.md
