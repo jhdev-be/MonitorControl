@@ -308,6 +308,24 @@ class DisplaysPrefsCellView: NSTableCellView {
       self.display?.removePref(key: .syncMaxBrightness)
     }
     self.updateSyncMaxBrightnessLabel()
+    self.previewSyncMaxBrightness(value: value)
+  }
+
+  /// Apply the chosen max right away, so the user sees the result: brightness = built-in display brightness × max
+  func previewSyncMaxBrightness(value: Int) {
+    guard let display = self.display, prefs.bool(forKey: PrefKey.enableBrightnessSync.rawValue) else {
+      return
+    }
+    let sourceBrightness = DisplayManager.shared.getBuiltInDisplay()?.getBrightness() ?? 1
+    let newValue = max(0, min(1, sourceBrightness * Float(min(max(value, 10), 100)) / 100))
+    _ = display.setBrightness(newValue)
+    display.proportionalSyncLastValue = newValue // not a manual change: don't relearn the ratio from it
+    if value >= 100 {
+      display.proportionalSyncRatio = nil // no limit: relearn the ratio from what is shown now
+    }
+    if let slider = display.sliderHandler[.brightness] {
+      slider.setValue(newValue, displayID: display.identifier)
+    }
   }
 
   func updateSyncMaxBrightnessLabel() {
