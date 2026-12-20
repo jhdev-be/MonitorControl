@@ -207,7 +207,8 @@ class DisplaysPrefsViewController: NSViewController, SettingsPane, NSTableViewDa
         cell.audioDeviceNameOverride.stringValue = otherDisplay.readPrefAsString(key: .audioDeviceNameOverride)
         cell.updateWithCurrentAudioName.isEnabled = true
         cell.syncMaxBrightness.isEnabled = true
-        cell.syncMaxBrightness.stringValue = otherDisplay.readPrefAsString(key: .syncMaxBrightness)
+        cell.syncMaxBrightness.intValue = otherDisplay.prefExists(key: .syncMaxBrightness) ? Int32(otherDisplay.readPrefAsInt(key: .syncMaxBrightness)) : 100
+        cell.updateSyncMaxBrightnessLabel()
 
         cell.unavailableDDCVolume.isEnabled = true
         cell.unavailableDDCContrast.isEnabled = true
@@ -265,7 +266,8 @@ class DisplaysPrefsViewController: NSViewController, SettingsPane, NSTableViewDa
         cell.audioDeviceNameOverride.stringValue = ""
         cell.updateWithCurrentAudioName.isEnabled = false
         cell.syncMaxBrightness.isEnabled = false
-        cell.syncMaxBrightness.stringValue = ""
+        cell.syncMaxBrightness.intValue = 100
+        cell.updateSyncMaxBrightnessLabel()
 
         cell.unavailableDDCVolume.state = .off
         cell.unavailableDDCContrast.state = .off

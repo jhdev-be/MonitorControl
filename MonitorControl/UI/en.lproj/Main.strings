@@ -427,5 +427,5 @@
 /* Class = "NSTextFieldCell"; title = "Max brightness during sync:"; ObjectID = "sMx-Lb-Cl1"; */
 "sMx-Lb-Cl1.title" = "Max brightness during sync:";
 
-/* Class = "NSTextFieldCell"; title = "% when the source is at 100% (empty = no limit)"; ObjectID = "sMx-Hn-Cl1"; */
-"sMx-Hn-Cl1.title" = "% when the source is at 100% (empty = no limit)";
+/* Class = "NSTextFieldCell"; title = "No limit"; ObjectID = "sMx-Hn-Cl1"; */
+"sMx-Hn-Cl1.title" = "No limit";

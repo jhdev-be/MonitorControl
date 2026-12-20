@@ -1881,22 +1881,18 @@
                                                                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                                                                 </textFieldCell>
                                                                             </textField>
-                                                                            <textField autoresizesSubviews="NO" focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="60" id="sMx-In-Tf1">
-                                                                                <rect key="frame" x="272" y="12" width="60" height="19"/>
-                                                                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" heightSizable="YES"/>
-                                                                                <textFieldCell key="cell" controlSize="small" selectable="YES" editable="YES" enabled="NO" sendsActionOnEndEditing="YES" borderStyle="bezel" alignment="center" bezelStyle="round" id="sMx-In-Cl1">
-                                                                                    <font key="font" metaFont="smallSystem"/>
-                                                                                    <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                                                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                                                                </textFieldCell>
+                                                                            <slider verticalHuggingPriority="750" id="sMx-In-Tf1">
+                                                                                <rect key="frame" x="270" y="7" width="208" height="28"/>
+                                                                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                                                                <sliderCell key="cell" continuous="YES" state="on" alignment="left" minValue="10" maxValue="100" doubleValue="100" tickMarkPosition="above" numberOfTickMarks="19" allowsTickMarkValuesOnly="YES" sliderType="linear" id="sMx-In-Cl1"/>
                                                                                 <connections>
                                                                                     <action selector="syncMaxBrightness:" target="hCY-wr-B84" id="sMx-Ac-Tf1"/>
                                                                                 </connections>
-                                                                            </textField>
+                                                                            </slider>
                                                                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" id="sMx-Hn-Tf1">
-                                                                                <rect key="frame" x="338" y="15" width="260" height="14"/>
+                                                                                <rect key="frame" x="483" y="15" width="106" height="14"/>
                                                                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                                                <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="left" title="% when the source is at 100% (empty = no limit)" id="sMx-Hn-Cl1">
+                                                                                <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="center" title="No limit" id="sMx-Hn-Cl1">
                                                                                     <font key="font" metaFont="smallSystem"/>
                                                                                     <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
                                                                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
@@ -1945,6 +1941,7 @@
                                                                 <outlet property="advancedSettings" destination="ihQ-SK-x7Y" id="V9e-z0-aUT"/>
                                                                 <outlet property="audioDeviceNameOverride" destination="zz1-Dn-410" id="rgI-FN-xsG"/>
                                                                 <outlet property="syncMaxBrightness" destination="sMx-In-Tf1" id="sMx-Ou-Tf1"/>
+                                                                <outlet property="syncMaxBrightnessLabel" destination="sMx-Hn-Tf1" id="sMx-Ou-Lb1"/>
                                                                 <outlet property="avoidGamma" destination="Ehb-Kc-XcH" id="qVY-VK-fV9"/>
                                                                 <outlet property="combinedBrightnessSwitchingPoint" destination="OG9-iA-jK1" id="kYg-7C-wBO"/>
                                                                 <outlet property="controlMethod" destination="pIy-Lk-kkm" id="Wwe-kC-Ryu"/>

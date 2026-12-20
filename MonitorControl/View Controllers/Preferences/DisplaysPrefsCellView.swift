@@ -27,7 +27,8 @@ class DisplaysPrefsCellView: NSTableCellView {
 
   @IBOutlet var audioDeviceNameOverride: NSTextField!
   @IBOutlet var updateWithCurrentAudioName: NSButton!
-  @IBOutlet var syncMaxBrightness: NSTextField!
+  @IBOutlet var syncMaxBrightness: NSSlider!
+  @IBOutlet var syncMaxBrightnessLabel: NSTextField!
 
   @IBOutlet var unavailableDDCBrightness: NSButton!
   @IBOutlet var unavailableDDCVolume: NSButton!
@@ -298,18 +299,20 @@ class DisplaysPrefsCellView: NSTableCellView {
     }
   }
 
-  @IBAction func syncMaxBrightness(_ sender: NSTextField) {
-    guard let display = self.display else {
-      sender.stringValue = ""
-      return
-    }
-    if let intValue = Int(sender.stringValue.trimmingCharacters(in: .whitespaces)), intValue >= 1, intValue <= 100 {
-      display.savePref(intValue, key: .syncMaxBrightness)
-      sender.stringValue = String(intValue)
+  /// Slider value 100 means no limit (pref removed)
+  @IBAction func syncMaxBrightness(_ sender: NSSlider) {
+    let value = Int(sender.intValue)
+    if let display = self.display, value >= 10, value < 100 {
+      display.savePref(value, key: .syncMaxBrightness)
     } else {
-      display.removePref(key: .syncMaxBrightness)
-      sender.stringValue = ""
+      self.display?.removePref(key: .syncMaxBrightness)
     }
+    self.updateSyncMaxBrightnessLabel()
+  }
+
+  func updateSyncMaxBrightnessLabel() {
+    let value = Int(self.syncMaxBrightness.intValue)
+    self.syncMaxBrightnessLabel.stringValue = value >= 100 ? NSLocalizedString("No limit", comment: "Shown next to the max brightness during sync slider when no limit is set") : "\(value) %"
   }
 
   @IBAction func curveDDC(_ sender: NSSlider) {
@@ -381,7 +384,7 @@ class DisplaysPrefsCellView: NSTableCellView {
         self.combinedBrightnessSwitchingPoint(self.combinedBrightnessSwitchingPoint)
         self.audioDeviceNameOverride.stringValue = ""
         self.audioDeviceNameOverride(self.audioDeviceNameOverride)
-        self.syncMaxBrightness.stringValue = ""
+        self.syncMaxBrightness.intValue = 100
         self.syncMaxBrightness(self.syncMaxBrightness)
 
         self.unavailableDDCVolume.state = .on
