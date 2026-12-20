@@ -78,6 +78,7 @@ class OtherDisplay: Display {
   func restoreDDCSettingsToDisplay(command: Command) {
     if !self.smoothBrightnessRunning, !self.isSw(), !self.readPrefAsBool(key: .unavailableDDC, for: command), self.readPrefAsBool(key: .isTouched, for: command), prefs.integer(forKey: PrefKey.startupAction.rawValue) == StartupAction.write.rawValue, !app.safeMode {
       let restoreValue = self.getDDCValueFromPrefs(command)
+      self.forgetLastWrittenDDCValues()
       os_log("Restoring %{public}@ DDC value %{public}@ for %{public}@", type: .info, String(reflecting: command), String(restoreValue), self.name)
       self.writeDDCValues(command: command, value: restoreValue)
       if command == .audioSpeakerVolume, self.readPrefAsBool(key: .enableMuteUnmute) {
@@ -106,6 +107,10 @@ class OtherDisplay: Display {
         os_log("- Reading DDC from display %{public}@ times", type: .info, String(self.pollingCount))
         let delay = self.readPrefAsBool(key: .longerDelay) ? UInt64(40 * kMillisecondScale) : nil
         ddcValues = self.readDDCValues(for: command, tries: UInt(self.pollingCount), minReplyDelay: delay)
+        if let maxValue = ddcValues?.1, maxValue == 0 {
+          os_log("- DDC read returned 0 as maximum, ignoring it.", type: .info)
+          ddcValues = nil
+        }
         if ddcValues != nil {
           (currentDDCValue, maxDDCValue) = ddcValues ?? (currentDDCValue, maxDDCValue)
           self.processCurrentDDCValue(isReadFromDisplay: true, command: command, firstrun: firstrun, currentDDCValue: currentDDCValue)
@@ -399,22 +404,34 @@ class OtherDisplay: Display {
     guard value != UInt16.max, value != lastValue else {
       return
     }
-    self.writeDDCQueue.async(flags: .barrier) {
-      self.writeDDCLastSavedValue[command] = value
-      self.savePref(true, key: PrefKey.isTouched, for: command)
-    }
+    self.savePref(true, key: PrefKey.isTouched, for: command)
     var controlCodes = self.getRemapControlCodes(command: command)
     if controlCodes.count == 0 {
       controlCodes.append(command.rawValue)
     }
+    var success = true
     for controlCode in controlCodes {
       if Arm64DDC.isArm64 {
         if self.arm64ddc {
-          _ = Arm64DDC.write(service: self.arm64avService, command: controlCode, value: value)
+          success = Arm64DDC.write(service: self.arm64avService, command: controlCode, value: value) && success
         }
       } else {
-        _ = self.ddc?.write(command: controlCode, value: value, errorRecoveryWaitTime: 2000) ?? false
+        success = (self.ddc?.write(command: controlCode, value: value, errorRecoveryWaitTime: 2000) ?? false) && success
       }
+    }
+    // Only skip identical values later if this one really reached the display, so a failed write (e.g. right after wake) is retried next time
+    self.writeDDCQueue.async(flags: .barrier) {
+      self.writeDDCLastSavedValue[command] = success ? value : nil
+    }
+    if !success {
+      os_log("DDC write of %{public}@ for %{public}@ failed", type: .info, String(value), String(reflecting: command))
+    }
+  }
+
+  /// Forget the last written values so the next write is sent even if it is the same value (the display may have reset itself, e.g. after sleep)
+  func forgetLastWrittenDDCValues() {
+    self.writeDDCQueue.async(flags: .barrier) {
+      self.writeDDCLastSavedValue.removeAll()
     }
   }
 
@@ -487,8 +504,8 @@ class OtherDisplay: Display {
     let curveMultiplier = self.getCurveMultiplier(self.readPrefAsInt(key: .curveDDC, for: command))
     let minDDCValue = Float(self.readPrefAsInt(key: .minDDCOverride, for: command))
     let maxDDCValue = Float(self.readPrefAsInt(key: .maxDDC, for: command))
-    let curvedValue = pow(max(min(value, 1), 0), curveMultiplier)
-    let deNormalizedValue = (maxDDCValue - minDDCValue) * curvedValue + minDDCValue
+    let curvedValue = pow(max(min(value.isNaN ? 0 : value, 1), 0), curveMultiplier)
+    let deNormalizedValue = maxDDCValue > minDDCValue ? (maxDDCValue - minDDCValue) * curvedValue + minDDCValue : minDDCValue
     var intDDCValue = UInt16(min(max(deNormalizedValue.rounded(), minDDCValue), maxDDCValue))
     if from > 0, command == Command.audioSpeakerVolume {
       intDDCValue = max(1, intDDCValue) // Never let sound to mute accidentally, keep it digitally to at digital 1 if needed as muting breaks some displays
@@ -500,6 +517,10 @@ class OtherDisplay: Display {
     let curveMultiplier = self.getCurveMultiplier(self.readPrefAsInt(key: .curveDDC, for: command))
     let minDDCValue = Float(self.readPrefAsInt(key: .minDDCOverride, for: command))
     let maxDDCValue = Float(self.readPrefAsInt(key: .maxDDC, for: command))
+    guard maxDDCValue > minDDCValue else {
+      // Empty range (e.g. a display reporting 0 as maximum, or a minimum override above the maximum): avoid 0/0 = NaN
+      return self.readPrefAsBool(key: .invertDDC, for: command) ? 1 : 0
+    }
     let normalizedValue = ((min(max(Float(from), minDDCValue), maxDDCValue) - minDDCValue) / (maxDDCValue - minDDCValue))
     let deCurvedValue = pow(normalizedValue, 1.0 / curveMultiplier)
     var value = deCurvedValue
