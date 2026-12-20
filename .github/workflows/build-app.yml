@@ -19,8 +19,10 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER="" build
       - name: Zip app
         run: |
-          APP=$(find build/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
+          APP=build/Build/Products/Release/MonitorControl.app
+          test -x "$APP/Contents/MacOS/MonitorControl" || { echo "MonitorControl executable missing"; ls -R build/Build/Products/Release | head -50; exit 1; }
           ditto -c -k --keepParent "$APP" MonitorControl.zip
+          unzip -l MonitorControl.zip | grep "Contents/MacOS/"
       - uses: actions/upload-artifact@v4
         with:
           name: MonitorControl-app
