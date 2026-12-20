@@ -2,7 +2,7 @@ name: Build app
 
 on:
   push:
-    branches: [proportional-brightness-sync]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
