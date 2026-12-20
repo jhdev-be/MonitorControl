@@ -24,6 +24,18 @@ Use menubar extra sliders or the keyboard, including native Apple keys!</p>
 
 <hr>
 
+## This fork (jhdev-be)
+
+This fork adds proportional brightness sync and a few fixes, and does not offer the official updates (they would replace it).
+
+1. Download `MonitorControl-<version>.zip` from this fork's [Releases](https://github.com/jhdev-be/MonitorControl/releases).
+2. Unzip it and drag `MonitorControl.app` to your Applications folder (keep its name).
+3. The build is not signed by Apple, so remove the download quarantine before the first launch:
+   ```shell
+   xattr -dr com.apple.quarantine /Applications/MonitorControl.app
+   ```
+4. Open the app and allow it under `Accessibility` if asked. Repeat step 3 after each new version.
+
 ## Download
 
 Go to [Releases](https://github.com/MonitorControl/MonitorControl/releases) and download the latest `.dmg`, or you can install via Homebrew:
