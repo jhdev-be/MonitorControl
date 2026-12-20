@@ -417,3 +417,9 @@
 
 /* Class = "NSTextFieldCell"; title = "Combined dimming switchover point:"; ObjectID = "zv8-pZ-OPy"; */
 "zv8-pZ-OPy.title" = "Point de basculement des commandes combinées :";
+
+/* Class = "NSButtonCell"; title = "Proportional sync: keep each display's ratio to the source"; ObjectID = "pSy-Bc-Chk"; */
+"pSy-Bc-Chk.title" = "Synchro proportionnelle : garder le rapport de chaque écran avec la source";
+
+/* Class = "NSTextFieldCell"; title = "Instead of adding the same change, each display keeps its brightness relative to the source (80% at 100% gives 40% at 50%). Adjust a display by hand to set its ratio."; ObjectID = "pSy-Tc-Dsc"; */
+"pSy-Tc-Dsc.title" = "Au lieu d'ajouter le même écart, chaque écran garde sa luminosité relative à la source (80 % à 100 % donne 40 % à 50 %). Réglez un écran à la main pour fixer son rapport.";

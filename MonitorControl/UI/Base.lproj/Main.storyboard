@@ -23,6 +23,8 @@
                                     <gridRow bottomPadding="-10" id="fZn-VF-HKh"/>
                                     <gridRow bottomPadding="-13" id="xKQ-LY-5il"/>
                                     <gridRow bottomPadding="-10" id="jHJ-o2-Y9H"/>
+                                    <gridRow bottomPadding="-13" id="pSy-Rw-Cb1"/>
+                                    <gridRow bottomPadding="-10" id="pSy-Rw-Tx1"/>
                                     <gridRow bottomPadding="-13" id="DxT-oY-DIZ"/>
                                     <gridRow bottomPadding="-10" id="Xcd-Ny-zkH"/>
                                     <gridRow bottomPadding="-10" id="gGa-4U-s7D"/>
@@ -119,6 +121,31 @@
                                             <textFieldCell key="cell" controlSize="small" id="wjv-tq-iUx">
                                                 <font key="font" metaFont="smallSystem"/>
                                                 <string key="title">Changes that are caused by the Ambient light sensor or made using Touch Bar, Control Center, System Settings will be replicated to all displays.</string>
+                                                <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                                <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                            </textFieldCell>
+                                        </textField>
+                                    </gridCell>
+                                    <gridCell row="pSy-Rw-Cb1" column="eHC-Ur-UsS" id="pSy-Cl-Lb1"/>
+                                    <gridCell row="pSy-Rw-Cb1" column="64O-72-10l" id="pSy-Cl-Cb1">
+                                        <button key="contentView" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="pSy-Bt-Chk">
+                                            <rect key="frame" x="218" y="290" width="472" height="18"/>
+                                            <buttonCell key="cell" type="check" title="Proportional sync: keep each display's ratio to the source" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="pSy-Bc-Chk">
+                                                <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                                <font key="font" metaFont="system"/>
+                                            </buttonCell>
+                                            <connections>
+                                                <action selector="proportionalBrightnessSync:" target="BGD-tY-Myx" id="pSy-Ac-Chk"/>
+                                            </connections>
+                                        </button>
+                                    </gridCell>
+                                    <gridCell row="pSy-Rw-Tx1" column="eHC-Ur-UsS" id="pSy-Cl-Lb2"/>
+                                    <gridCell row="pSy-Rw-Tx1" column="64O-72-10l" id="pSy-Cl-Tx2">
+                                        <textField key="contentView" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" preferredMaxLayoutWidth="400" translatesAutoresizingMaskIntoConstraints="NO" id="pSy-Tf-Dsc">
+                                            <rect key="frame" x="218" y="256" width="474" height="28"/>
+                                            <textFieldCell key="cell" controlSize="small" id="pSy-Tc-Dsc">
+                                                <font key="font" metaFont="smallSystem"/>
+                                                <string key="title">Instead of adding the same change, each display keeps its brightness relative to the source (80% at 100% gives 40% at 50%). Adjust a display by hand to set its ratio.</string>
                                                 <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                             </textFieldCell>
@@ -299,6 +326,7 @@
                         <outlet property="automaticUpdateCheck" destination="79h-9d-Iwx" id="qjo-gL-f1w"/>
                         <outlet property="combinedBrightness" destination="HqE-17-9wg" id="jyF-r9-cDY"/>
                         <outlet property="enableBrightnessSync" destination="DW6-ez-A8y" id="2ay-8g-h1v"/>
+                        <outlet property="proportionalBrightnessSync" destination="pSy-Bt-Chk" id="pSy-Ou-Chk"/>
                         <outlet property="enableSmooth" destination="7cl-Ma-fc4" id="jJE-mj-5v2"/>
                         <outlet property="rowDoNothingStartupText" destination="0ue-QI-RgH" id="kR9-4i-WDN"/>
                         <outlet property="rowReadStartupText" destination="UAP-kZ-c0z" id="0KO-oS-mhB"/>
