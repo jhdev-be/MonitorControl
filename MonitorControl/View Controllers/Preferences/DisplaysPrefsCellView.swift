@@ -27,6 +27,8 @@ class DisplaysPrefsCellView: NSTableCellView {
 
   @IBOutlet var audioDeviceNameOverride: NSTextField!
   @IBOutlet var updateWithCurrentAudioName: NSButton!
+  @IBOutlet var syncMaxBrightness: NSSlider!
+  @IBOutlet var syncMaxBrightnessLabel: NSTextField!
 
   @IBOutlet var unavailableDDCBrightness: NSButton!
   @IBOutlet var unavailableDDCVolume: NSButton!
@@ -297,6 +299,40 @@ class DisplaysPrefsCellView: NSTableCellView {
     }
   }
 
+  /// Slider value 100 means no limit (pref removed)
+  @IBAction func syncMaxBrightness(_ sender: NSSlider) {
+    let value = Int(sender.intValue)
+    if let display = self.display, value >= 10, value < 100 {
+      display.savePref(value, key: .syncMaxBrightness)
+    } else {
+      self.display?.removePref(key: .syncMaxBrightness)
+    }
+    self.updateSyncMaxBrightnessLabel()
+    self.previewSyncMaxBrightness(value: value)
+  }
+
+  /// Apply the chosen max right away, so the user sees the result: brightness = built-in display brightness × max
+  func previewSyncMaxBrightness(value: Int) {
+    guard let display = self.display, prefs.bool(forKey: PrefKey.enableBrightnessSync.rawValue) else {
+      return
+    }
+    let sourceBrightness = DisplayManager.shared.getBuiltInDisplay()?.getBrightness() ?? 1
+    let newValue = max(0, min(1, sourceBrightness * Float(min(max(value, 10), 100)) / 100))
+    _ = display.setBrightness(newValue)
+    display.proportionalSyncLastValue = newValue // not a manual change: don't relearn the ratio from it
+    if value >= 100 {
+      display.proportionalSyncRatio = nil // no limit: relearn the ratio from what is shown now
+    }
+    if let slider = display.sliderHandler[.brightness] {
+      slider.setValue(newValue, displayID: display.identifier)
+    }
+  }
+
+  func updateSyncMaxBrightnessLabel() {
+    let value = Int(self.syncMaxBrightness.intValue)
+    self.syncMaxBrightnessLabel.stringValue = value >= 100 ? NSLocalizedString("No limit", comment: "Shown next to the max brightness during sync slider when no limit is set") : "\(value) %"
+  }
+
   @IBAction func curveDDC(_ sender: NSSlider) {
     let command = self.tagCommand(sender.tag)
     let prefKey = PrefKey.curveDDC
@@ -366,6 +402,8 @@ class DisplaysPrefsCellView: NSTableCellView {
         self.combinedBrightnessSwitchingPoint(self.combinedBrightnessSwitchingPoint)
         self.audioDeviceNameOverride.stringValue = ""
         self.audioDeviceNameOverride(self.audioDeviceNameOverride)
+        self.syncMaxBrightness.intValue = 100
+        self.syncMaxBrightness(self.syncMaxBrightness)
 
         self.unavailableDDCVolume.state = .on
         self.unavailableDDCContrast.state = .on

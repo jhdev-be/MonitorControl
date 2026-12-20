@@ -145,6 +145,9 @@ enum PrefKey: String {
   /// Max user override command value display
   case maxDDCOverride
 
+  /// Max brightness (percent) a display reaches through brightness sync, when the source is at 100%
+  case syncMaxBrightness
+
   /// Max command value display
   case curveDDC
 

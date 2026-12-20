@@ -152,3 +152,6 @@
 
 /* Shown in the alert dialog */
 "You need to enable MonitorControl in System Settings > Security and Privacy > Accessibility for the keyboard shortcuts to work" = "Vous devez activer MonitorControl dans Préférences Système > Sécurité et confidentialité > Accessibilité pour que les raccourcis clavier fonctionnent";
+
+/* Shown next to the max brightness during sync slider when no limit is set */
+"No limit" = "Sans limite";

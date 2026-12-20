@@ -206,6 +206,9 @@ class DisplaysPrefsViewController: NSViewController, SettingsPane, NSTableViewDa
         cell.audioDeviceNameOverride.isEnabled = true
         cell.audioDeviceNameOverride.stringValue = otherDisplay.readPrefAsString(key: .audioDeviceNameOverride)
         cell.updateWithCurrentAudioName.isEnabled = true
+        cell.syncMaxBrightness.isEnabled = true
+        cell.syncMaxBrightness.intValue = otherDisplay.prefExists(key: .syncMaxBrightness) ? Int32(otherDisplay.readPrefAsInt(key: .syncMaxBrightness)) : 100
+        cell.updateSyncMaxBrightnessLabel()
 
         cell.unavailableDDCVolume.isEnabled = true
         cell.unavailableDDCContrast.isEnabled = true
@@ -262,6 +265,9 @@ class DisplaysPrefsViewController: NSViewController, SettingsPane, NSTableViewDa
         cell.audioDeviceNameOverride.isEnabled = false
         cell.audioDeviceNameOverride.stringValue = ""
         cell.updateWithCurrentAudioName.isEnabled = false
+        cell.syncMaxBrightness.isEnabled = false
+        cell.syncMaxBrightness.intValue = 100
+        cell.updateSyncMaxBrightnessLabel()
 
         cell.unavailableDDCVolume.state = .off
         cell.unavailableDDCContrast.state = .off
@@ -315,7 +321,7 @@ class DisplaysPrefsViewController: NSViewController, SettingsPane, NSTableViewDa
 
   func updateDisplayListRowHeight() {
     if prefs.bool(forKey: PrefKey.showAdvancedSettings.rawValue) {
-      self.displayList?.rowHeight = 520
+      self.displayList?.rowHeight = 564
       self.constraintHeight?.constant = self.displayList.rowHeight + 15 + 30
     } else {
       self.displayList?.rowHeight = 180

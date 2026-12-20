@@ -347,7 +347,21 @@ class Display: Equatable {
 
   /// Brightness for this display when proportional sync is on: source brightness multiplied by this display's ratio.
   /// The ratio is (re)learned from the current values on first use and whenever the user changed this display by hand since the last sync.
+  /// User-set brightness this display reaches through sync when the source is at 100% (nil when not set)
+  func syncMaxBrightness() -> Float? {
+    guard self.prefExists(key: .syncMaxBrightness) else {
+      return nil
+    }
+    return max(0, min(1, Float(self.readPrefAsInt(key: .syncMaxBrightness)) / 100))
+  }
+
   func proportionalSyncTarget(sourceOld: Float, sourceNew: Float) -> Float? {
+    if let syncMax = self.syncMaxBrightness() {
+      // Fixed ratio set by the user: never relearned from manual changes
+      let newValue = max(0, min(1, sourceNew * syncMax))
+      self.proportionalSyncLastValue = newValue
+      return newValue
+    }
     let current = self.getBrightness()
     let changedByUser = self.proportionalSyncLastValue.map { abs($0 - current) > 0.005 } ?? true
     if self.proportionalSyncRatio == nil || changedByUser || self.proportionalSyncNeedsRelearn {

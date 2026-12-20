@@ -23,6 +23,7 @@ class MainPrefsViewController: NSViewController, SettingsPane {
   @IBOutlet var combinedBrightness: NSButton!
   @IBOutlet var enableSmooth: NSButton!
   @IBOutlet var enableBrightnessSync: NSButton!
+  @IBOutlet var proportionalBrightnessSync: NSButton!
   @IBOutlet var startupAction: NSPopUpButton!
   @IBOutlet var rowDoNothingStartupText: NSGridRow!
   @IBOutlet var rowWriteStartupText: NSGridRow!
@@ -62,6 +63,8 @@ class MainPrefsViewController: NSViewController, SettingsPane {
     self.allowZeroSwBrightness.state = prefs.bool(forKey: PrefKey.allowZeroSwBrightness.rawValue) ? .on : .off
     self.enableSmooth.state = prefs.bool(forKey: PrefKey.disableSmoothBrightness.rawValue) ? .off : .on
     self.enableBrightnessSync.state = prefs.bool(forKey: PrefKey.enableBrightnessSync.rawValue) ? .on : .off
+    self.proportionalBrightnessSync.state = prefs.bool(forKey: PrefKey.proportionalBrightnessSync.rawValue) ? .on : .off
+    self.proportionalBrightnessSync.isEnabled = prefs.bool(forKey: PrefKey.enableBrightnessSync.rawValue)
     self.startupAction.selectItem(withTag: prefs.integer(forKey: PrefKey.startupAction.rawValue))
     // Preload Display settings to some extent to properly set up size in orther that animation won't fail
     menuslidersPrefsVc?.view.layoutSubtreeIfNeeded()
@@ -133,11 +136,22 @@ class MainPrefsViewController: NSViewController, SettingsPane {
   }
 
   @IBAction func enableBrightnessSync(_ sender: NSButton) {
+    self.proportionalBrightnessSync.isEnabled = sender.state == .on
     switch sender.state {
     case .on:
       prefs.set(true, forKey: PrefKey.enableBrightnessSync.rawValue)
     case .off:
       prefs.set(false, forKey: PrefKey.enableBrightnessSync.rawValue)
+    default: break
+    }
+  }
+
+  @IBAction func proportionalBrightnessSync(_ sender: NSButton) {
+    switch sender.state {
+    case .on:
+      prefs.set(true, forKey: PrefKey.proportionalBrightnessSync.rawValue)
+    case .off:
+      prefs.set(false, forKey: PrefKey.proportionalBrightnessSync.rawValue)
     default: break
     }
   }
