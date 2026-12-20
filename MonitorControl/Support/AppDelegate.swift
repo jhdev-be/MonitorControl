@@ -280,6 +280,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
               var newValue = max(0, min(1, targetDisplay.getBrightness() + delta))
               if proportional, let proportionalValue = targetDisplay.proportionalSyncTarget(sourceOld: sourceOld, sourceNew: sourceNew) {
                 newValue = proportionalValue
+              } else if let syncMax = targetDisplay.syncMaxBrightness() {
+                newValue = min(newValue, syncMax)
               }
               _ = targetDisplay.setBrightness(newValue)
               if let slider = targetDisplay.sliderHandler[.brightness] {

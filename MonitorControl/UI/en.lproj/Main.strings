@@ -423,3 +423,9 @@
 
 /* Class = "NSTextFieldCell"; title = "Instead of adding the same change, each display keeps its brightness relative to the source (80% at 100% gives 40% at 50%). Adjust a display by hand to set its ratio."; ObjectID = "pSy-Tc-Dsc"; */
 "pSy-Tc-Dsc.title" = "Instead of adding the same change, each display keeps its brightness relative to the source (80% at 100% gives 40% at 50%). Adjust a display by hand to set its ratio.";
+
+/* Class = "NSTextFieldCell"; title = "Max brightness during sync:"; ObjectID = "sMx-Lb-Cl1"; */
+"sMx-Lb-Cl1.title" = "Max brightness during sync:";
+
+/* Class = "NSTextFieldCell"; title = "% when the source is at 100% (empty = no limit)"; ObjectID = "sMx-Hn-Cl1"; */
+"sMx-Hn-Cl1.title" = "% when the source is at 100% (empty = no limit)";

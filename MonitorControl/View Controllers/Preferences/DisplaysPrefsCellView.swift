@@ -27,6 +27,7 @@ class DisplaysPrefsCellView: NSTableCellView {
 
   @IBOutlet var audioDeviceNameOverride: NSTextField!
   @IBOutlet var updateWithCurrentAudioName: NSButton!
+  @IBOutlet var syncMaxBrightness: NSTextField!
 
   @IBOutlet var unavailableDDCBrightness: NSButton!
   @IBOutlet var unavailableDDCVolume: NSButton!
@@ -297,6 +298,20 @@ class DisplaysPrefsCellView: NSTableCellView {
     }
   }
 
+  @IBAction func syncMaxBrightness(_ sender: NSTextField) {
+    guard let display = self.display else {
+      sender.stringValue = ""
+      return
+    }
+    if let intValue = Int(sender.stringValue.trimmingCharacters(in: .whitespaces)), intValue >= 1, intValue <= 100 {
+      display.savePref(intValue, key: .syncMaxBrightness)
+      sender.stringValue = String(intValue)
+    } else {
+      display.removePref(key: .syncMaxBrightness)
+      sender.stringValue = ""
+    }
+  }
+
   @IBAction func curveDDC(_ sender: NSSlider) {
     let command = self.tagCommand(sender.tag)
     let prefKey = PrefKey.curveDDC
@@ -366,6 +381,8 @@ class DisplaysPrefsCellView: NSTableCellView {
         self.combinedBrightnessSwitchingPoint(self.combinedBrightnessSwitchingPoint)
         self.audioDeviceNameOverride.stringValue = ""
         self.audioDeviceNameOverride(self.audioDeviceNameOverride)
+        self.syncMaxBrightness.stringValue = ""
+        self.syncMaxBrightness(self.syncMaxBrightness)
 
         self.unavailableDDCVolume.state = .on
         self.unavailableDDCContrast.state = .on
