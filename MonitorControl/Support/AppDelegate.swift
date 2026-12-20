@@ -66,7 +66,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     CGDisplayRegisterReconfigurationCallback({ _, _, _ in app.displayReconfigured() }, nil)
     self.configure(firstrun: true)
     DisplayManager.shared.createGammaActivityEnforcer()
-    self.updaterController.startUpdater()
+    // Fork build: Sparkle is never started, so the official appcast is never queried
+    // and an official release can never replace this build.
+    prefs.set(false, forKey: PrefKey.SUEnableAutomaticChecks.rawValue)
+  }
+
+  /// Fork build: "Check for updates…" opens the fork on GitHub instead of the official Sparkle feed.
+  @objc func checkForUpdatesClicked(_: AnyObject) {
+    if let url = URL(string: "https://github.com/jhdev-be/MonitorControl") {
+      NSWorkspace.shared.open(url)
+    }
   }
 
   @objc func quitClicked(_: AnyObject) {
@@ -130,7 +139,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     if !prefs.bool(forKey: PrefKey.appAlreadyLaunched.rawValue) {
       // Only settings that are not false, 0 or "" by default are set here. Assumes pre-wiped database.
       prefs.set(true, forKey: PrefKey.appAlreadyLaunched.rawValue)
-      prefs.set(true, forKey: PrefKey.SUEnableAutomaticChecks.rawValue)
+      prefs.set(false, forKey: PrefKey.SUEnableAutomaticChecks.rawValue)
     }
   }
 
@@ -263,9 +272,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if delta != 0 {
           refreshedSomething = true
           if prefs.bool(forKey: PrefKey.enableBrightnessSync.rawValue) {
+            let proportional = prefs.bool(forKey: PrefKey.proportionalBrightnessSync.rawValue)
+            let sourceNew = display.brightnessSyncSourceValue
+            let sourceOld = sourceNew - delta
             for targetDisplay in DisplayManager.shared.displays where targetDisplay != display {
-              os_log("Updating delta from display %{public}@ to display %{public}@", type: .info, String(display.identifier), String(targetDisplay.identifier))
-              let newValue = max(0, min(1, targetDisplay.getBrightness() + delta))
+              os_log("Updating %{public}@ from display %{public}@ to display %{public}@", type: .info, proportional ? "ratio" : "delta", String(display.identifier), String(targetDisplay.identifier))
+              var newValue = max(0, min(1, targetDisplay.getBrightness() + delta))
+              if proportional, let proportionalValue = targetDisplay.proportionalSyncTarget(sourceOld: sourceOld, sourceNew: sourceNew) {
+                newValue = proportionalValue
+              }
               _ = targetDisplay.setBrightness(newValue)
               if let slider = targetDisplay.sliderHandler[.brightness] {
                 slider.setValue(newValue, displayID: targetDisplay.identifier)

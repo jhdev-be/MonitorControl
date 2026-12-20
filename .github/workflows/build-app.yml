@@ -1,0 +1,27 @@
+name: Build app
+
+on:
+  push:
+    branches: [proportional-brightness-sync]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (ad-hoc signed)
+        run: |
+          xcodebuild -project MonitorControl.xcodeproj -scheme MonitorControl \
+            -configuration Release -derivedDataPath build \
+            CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" build
+      - name: Zip app
+        run: |
+          APP=$(find build/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
+          ditto -c -k --keepParent "$APP" MonitorControl.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MonitorControl-app
+          path: MonitorControl.zip
