@@ -66,7 +66,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     CGDisplayRegisterReconfigurationCallback({ _, _, _ in app.displayReconfigured() }, nil)
     self.configure(firstrun: true)
     DisplayManager.shared.createGammaActivityEnforcer()
-    self.updaterController.startUpdater()
+    // Fork build: Sparkle is never started, so the official appcast is never queried
+    // and an official release can never replace this build.
+    prefs.set(false, forKey: PrefKey.SUEnableAutomaticChecks.rawValue)
+  }
+
+  /// Fork build: "Check for updates…" opens the fork on GitHub instead of the official Sparkle feed.
+  @objc func checkForUpdatesClicked(_: AnyObject) {
+    if let url = URL(string: "https://github.com/jhdev-be/MonitorControl") {
+      NSWorkspace.shared.open(url)
+    }
   }
 
   @objc func quitClicked(_: AnyObject) {
@@ -130,7 +139,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     if !prefs.bool(forKey: PrefKey.appAlreadyLaunched.rawValue) {
       // Only settings that are not false, 0 or "" by default are set here. Assumes pre-wiped database.
       prefs.set(true, forKey: PrefKey.appAlreadyLaunched.rawValue)
-      prefs.set(true, forKey: PrefKey.SUEnableAutomaticChecks.rawValue)
+      prefs.set(false, forKey: PrefKey.SUEnableAutomaticChecks.rawValue)
     }
   }
 
